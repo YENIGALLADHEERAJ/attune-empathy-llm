@@ -15,7 +15,9 @@ Its replies are short and conversational, in the style of the EmpatheticDialogue
 
 It ships with a small cinematic website (`web/`) whose WebGL orb changes colour and motion with the detected emotion.
 
-**Built with Qwen.** Live model (free CPU, may take a minute to wake): https://ydheeraj-attune.hf.space
+**Built with Qwen.** The public site shows recorded replies; typing needs a model server (run it locally, see below).
+`space/` and `scripts/build_space.py` package the model for a Hugging Face Docker Space, which currently needs a paid
+PRO plan; set `web/config.js` to the Space address once one exists.
 
 > **Not a therapist.** This is a portfolio/research project. It is not a mental-health tool. Messages with crisis
 > wording are never sent to the model; they get a fixed message pointing to professional help.
