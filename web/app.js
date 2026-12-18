@@ -60,10 +60,14 @@
 
   async function probe() {
     api = backendUrl();
-    try {
-      const r = await fetch(api + "/api/health", { cache: "no-store" });
-      if (r.ok && (await r.json()).status === "ok") return "live";
-    } catch { /* no server */ }
+    // A static host (GitHub Pages) has no /api: only probe when served from localhost or pointed at a local backend.
+    const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+    if (local || api) {
+      try {
+        const r = await fetch(api + "/api/health", { cache: "no-store" });
+        if (r.ok && (await r.json()).status === "ok") return "live";
+      } catch { /* no server */ }
+    }
     try {
       const r = await fetch("samples.json", { cache: "no-store" });
       if (r.ok) { samples = await r.json(); if (samples.length) return "recorded"; }
