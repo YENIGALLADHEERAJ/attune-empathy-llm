@@ -17,7 +17,20 @@ from emo.metrics import emotion_scores, mean_std
 
 CHECKPOINT = "distilbert-base-uncased"
 PROCESSED = runlog.ROOT / "data" / "processed"
-CONFIG = {"checkpoint": CHECKPOINT, "epochs": 4, "lr": 5e-5, "batch_size": 32, "max_len": 64}
+
+
+def config_for(checkpoint: str) -> dict:
+    """Same recipe for every encoder except the learning rate: RoBERTa is usually trained at about 2e-5."""
+    lr = 2e-5 if "roberta" in checkpoint else 5e-5
+    return {"checkpoint": checkpoint, "epochs": 4, "lr": lr, "batch_size": 32, "max_len": 64}
+
+
+def tag_for(checkpoint: str) -> str:
+    """Run-folder prefix. DistilBERT keeps "clf" so the runs already on disk stay valid."""
+    return "clf" if "distilbert" in checkpoint else checkpoint.split("/")[-1].split("-")[0]
+
+
+CONFIG = config_for(CHECKPOINT)
 
 
 def load_split(name: str) -> tuple[list[str], list[str]]:
@@ -47,22 +60,23 @@ def predict(model, tok, texts: list[str]) -> list[str]:
     return out
 
 
-def run(seed: int) -> dict:
+def run(seed: int, checkpoint: str = CHECKPOINT) -> dict:
+    cfg = config_for(checkpoint)
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
-    run_dir = runlog.start_run(f"clf_seed{seed}", CONFIG, seed)
+    run_dir = runlog.start_run(f"{tag_for(checkpoint)}_seed{seed}", cfg, seed)
     l2i = {l: i for i, l in enumerate(EMOTIONS)}
     tr_x, tr_y = load_split("train.jsonl")
     va_x, va_y = load_split("val.jsonl")
     te_x, te_y = load_split("test.jsonl")
-    tok = AutoTokenizer.from_pretrained(CHECKPOINT)
-    model = AutoModelForSequenceClassification.from_pretrained(CHECKPOINT, num_labels=len(EMOTIONS)).to("cuda")
-    opt = torch.optim.AdamW(model.parameters(), lr=CONFIG["lr"])
+    tok = AutoTokenizer.from_pretrained(checkpoint)
+    model = AutoModelForSequenceClassification.from_pretrained(checkpoint, num_labels=len(EMOTIONS)).to("cuda")
+    opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"])
     best_f1, best_state = -1.0, None
-    for _ in range(CONFIG["epochs"]):
+    for _ in range(cfg["epochs"]):
         model.train()
-        for batch in _batches(tok, tr_x, [l2i[y] for y in tr_y], CONFIG["batch_size"], True):
+        for batch in _batches(tok, tr_x, [l2i[y] for y in tr_y], cfg["batch_size"], True):
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 loss = model(**batch).loss
             loss.backward()
@@ -81,8 +95,10 @@ def run(seed: int) -> dict:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
-    results = [run(s) for s in ap.parse_args().seeds]
+    ap.add_argument("--checkpoint", default=CHECKPOINT)
+    args = ap.parse_args()
+    results = [run(s, args.checkpoint) for s in args.seeds]
     mean, std = mean_std([r["macro_f1"] for r in results])
-    summary = {"macro_f1_mean": mean, "macro_f1_std": std, "per_seed": results}
-    Path(runlog.RUNS / "clf_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    summary = {"checkpoint": args.checkpoint, "macro_f1_mean": mean, "macro_f1_std": std, "per_seed": results}
+    Path(runlog.RUNS / f"{tag_for(args.checkpoint)}_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))

@@ -19,6 +19,7 @@ def load(path: Path):
 
 def main() -> list[list[str]]:
     clf = load(RUNS / "clf_summary.json")
+    roberta = load(RUNS / "roberta_summary.json")
     zero = load(RUNS / "zeroshot" / "metrics.json")
     judge = load(RUNS / "judge.json")
     tuned = [load(p) for p in sorted(RUNS.glob("qlora_r16_seed[0-9]/eval_emotion.json"))]
@@ -31,6 +32,7 @@ def main() -> list[list[str]]:
         (judge["win_rate_tuned"], *judge["ci95"]) if judge else None,
         ties=judge["ties"] if judge else None,
         tuned_ci=tuned_ci,
+        roberta_f1=[s["macro_f1"] for s in roberta["per_seed"]] if roberta else None,
     )
     (ROOT / "web" / "results.json").write_text(json.dumps({"rows": rows}, indent=2, ensure_ascii=False), encoding="utf-8")
     for r in rows:

@@ -16,6 +16,7 @@ def build_rows(
     win: tuple[float, float, float] | None,
     ties: int | None = None,
     tuned_ci: tuple[float, float] | None = None,
+    roberta_f1: list[float] | None = None,
 ) -> list[list[str]]:
     """Each argument is optional: a missing result simply has no row (nothing is invented).
 
@@ -30,6 +31,8 @@ def build_rows(
             rows.append([label, _fmt(tuned_f1)])
     if clf_f1:
         rows.append(["DistilBERT baseline", _fmt(clf_f1)])
+    if roberta_f1:
+        rows.append(["RoBERTa-base baseline", _fmt(roberta_f1)])
     if zeroshot_f1 is not None:
         rows.append(["Untuned Qwen, zero-shot", f"{zeroshot_f1:.3f}"])
     if win is not None and win[0] == win[0]:  # not NaN

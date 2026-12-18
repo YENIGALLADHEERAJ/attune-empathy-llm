@@ -18,6 +18,14 @@ def test_single_run_shows_bootstrap_ci_and_says_so():
     assert rows == [["Attune emotion macro-F1 (GoEmotions test)", "0.500 (95% CI 0.470-0.530, 1 run, test-set bootstrap)"]]
 
 
+def test_roberta_row_sits_after_distilbert_and_is_optional():
+    rows = build_rows([0.4, 0.5], 0.22, [0.6], None, roberta_f1=[0.45, 0.47, 0.46])
+    labels = [r[0] for r in rows]
+    assert labels.index("RoBERTa-base baseline") == labels.index("DistilBERT baseline") + 1
+    assert rows[labels.index("RoBERTa-base baseline")][1] == "0.460 ± 0.010 (3 seeds)"
+    assert "RoBERTa-base baseline" not in [r[0] for r in build_rows([0.4], 0.22, [0.6], None)]
+
+
 def test_nan_win_rate_is_skipped():
     assert build_rows(None, None, None, (float("nan"), float("nan"), float("nan"))) == []
 
