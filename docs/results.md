@@ -13,8 +13,8 @@ after running `scripts/build_data.py`).
 | Untuned Qwen2.5-3B-Instruct, zero-shot | 0.220 (1 run) | accuracy 0.206; 511 of 2,000 outputs had no parseable label (counted wrong) |
 | Attune (QLoRA fine-tune) | 0.456 ± 0.008 (3 seeds: 0.4535, 0.4487, 0.4643) | accuracy 0.626 (0.6265, 0.6260, 0.6255 per seed). Each seed's own 95% test-set bootstrap interval is about ±0.04 wide (seed 0: 0.418-0.497). |
 
-Ranking by mean macro-F1: Attune 0.456, RoBERTa-base 0.438, DistilBERT 0.417, untuned Qwen 0.220. Accuracy follows the
-same order (Attune 0.626, RoBERTa about 0.609, DistilBERT 0.568-0.612).
+Ranking by mean macro-F1: Attune 0.456, RoBERTa-base 0.438, DistilBERT 0.417, untuned Qwen 0.220. Mean accuracy follows
+the same order: Attune 0.626, RoBERTa 0.609, DistilBERT 0.587 (its seeds ranged 0.568-0.612, so single seeds can swap places).
 
 How much weight to put on that ranking:
 - Attune's three seeds agree closely (spread about 0.008), so its result is stable across training runs.
