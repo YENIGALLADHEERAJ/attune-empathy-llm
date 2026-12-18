@@ -1,0 +1,11 @@
+transformers
+peft
+trl
+bitsandbytes
+accelerate
+datasets
+scikit-learn
+numpy
+pyyaml
+gradio
+pytest
