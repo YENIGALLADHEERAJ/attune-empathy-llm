@@ -1,26 +1,44 @@
 """Load Qwen2.5-3B-Instruct in 4-bit (optionally with a LoRA adapter) and generate in batches."""
 from __future__ import annotations
 
-from typing import Any
+import os
+from typing import Any, Mapping
 
 import torch
 
 MODEL_ID = "Qwen/Qwen2.5-3B-Instruct"
 
 
-def load_model(adapter_dir: str | None = None) -> tuple[Any, Any]:
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+def pick_device(env: Mapping[str, str] | None = None) -> str:
+    """EMO_DEVICE=cpu|cuda forces a device; otherwise use CUDA when available."""
+    env = os.environ if env is None else env
+    forced = env.get("EMO_DEVICE")
+    if forced in ("cpu", "cuda"):
+        return forced
+    return "cuda" if torch.cuda.is_available() else "cpu"
 
-    bnb = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.bfloat16,
-    )
-    tok = AutoTokenizer.from_pretrained(MODEL_ID, padding_side="left")
+
+def load_kwargs(device: str) -> dict[str, Any]:
+    """from_pretrained kwargs: 4-bit NF4 on the GPU (as trained), plain bf16 on the CPU (the public Space)."""
     # use_kernels=False: transformers 5 auto-loads Hub kernels that need triton (absent on Windows).
-    model = AutoModelForCausalLM.from_pretrained(
-        MODEL_ID, quantization_config=bnb, device_map={"": 0}, use_kernels=False
-    )
+    kwargs: dict[str, Any] = {"use_kernels": False}
+    if device == "cuda":
+        from transformers import BitsAndBytesConfig
+
+        kwargs["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16
+        )
+        kwargs["device_map"] = {"": 0}
+    else:
+        kwargs["dtype"] = torch.bfloat16
+    return kwargs
+
+
+def load_model(adapter_dir: str | None = None) -> tuple[Any, Any]:
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(MODEL_ID, padding_side="left")
+    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, **load_kwargs(pick_device()))
     if adapter_dir:
         from peft import PeftModel
 

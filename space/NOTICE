@@ -1,0 +1,5 @@
+Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.
+
+The adapter in this Space (adapter/) is a modified derivative of Qwen2.5-3B-Instruct: it was fine-tuned with LoRA
+by the author of this project. A copy of the agreement is in LICENSE-QWEN. Use is non-commercial (research or
+evaluation only).

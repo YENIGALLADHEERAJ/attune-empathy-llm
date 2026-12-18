@@ -15,6 +15,8 @@ Its replies are short and conversational, in the style of the EmpatheticDialogue
 
 It ships with a small cinematic website (`web/`) whose WebGL orb changes colour and motion with the detected emotion.
 
+**Built with Qwen.** Live model (free CPU, may take a minute to wake): https://ydheeraj-attune.hf.space
+
 > **Not a therapist.** This is a portfolio/research project. It is not a mental-health tool. Messages with crisis
 > wording are never sent to the model; they get a fixed message pointing to professional help.
 

@@ -12,8 +12,8 @@ def client():
     return TestClient(create_app(fake))
 
 
-def test_health():
-    assert client().get("/api/health").json() == {"status": "ok"}
+def test_health_status_ok():
+    assert client().get("/api/health").json()["status"] == "ok"
 
 
 def test_respond_returns_emotion_and_reply():
@@ -37,6 +37,16 @@ def test_respond_empty_body_text_is_handled():
 
 def test_respond_wrong_type_is_422():
     assert client().post("/api/respond", json={"text": 5}).status_code == 422
+
+
+def test_health_reports_ready_when_generator_injected():
+    assert client().get("/api/health").json() == {"status": "ok", "ready": True}
+
+
+def test_rate_limit_returns_429_after_limit():
+    c = TestClient(create_app(fake, rate_limit=(2, 60)))
+    codes = [c.post("/api/respond", json={"text": "hi"}).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
 
 
 def test_cors_rejects_unknown_origin():

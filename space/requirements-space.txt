@@ -1,0 +1,7 @@
+transformers
+peft
+accelerate
+safetensors
+fastapi
+uvicorn
+pydantic

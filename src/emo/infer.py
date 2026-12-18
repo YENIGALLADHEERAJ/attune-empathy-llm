@@ -30,6 +30,16 @@ def respond(text: str | None, generate: Generate | None = None) -> dict[str, Any
 _cached: Generate | None = None
 
 
+def is_ready() -> bool:
+    """True once the model has been loaded (the first request or the preload loads it)."""
+    return _cached is not None
+
+
+def preload() -> None:
+    """Load the model now, so the first visitor does not wait for it."""
+    _default_generate()
+
+
 def _default_generate() -> Generate:
     """Load the fine-tuned model once (adapter dir from EMO_ADAPTER, else the base model)."""
     global _cached

@@ -58,36 +58,70 @@
     } catch { return ""; }
   }
 
-  async function probe() {
-    api = backendUrl();
-    // A static host (GitHub Pages) has no /api: only probe when served from localhost or pointed at a local backend.
-    const local = ["localhost", "127.0.0.1"].includes(location.hostname);
-    if (local || api) {
-      try {
-        const r = await fetch(api + "/api/health", { cache: "no-store" });
-        if (r.ok && (await r.json()).status === "ok") return "live";
-      } catch { /* no server */ }
-    }
+  async function health(base, ms = 8000) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetch(base + "/api/health", { cache: "no-store", signal: ctl.signal });
+      const body = r.ok ? await r.json() : null;
+      return body && body.status === "ok" ? body : null;
+    } catch { return null; } finally { clearTimeout(timer); }
+  }
+
+  async function loadSamples() {
     try {
       const r = await fetch("samples.json", { cache: "no-store" });
-      if (r.ok) { samples = await r.json(); if (samples.length) return "recorded"; }
+      if (r.ok) samples = await r.json();
     } catch { /* no samples */ }
-    return "none";
+    return samples.length > 0;
+  }
+
+  // The public model runs on a free CPU Space that sleeps when idle; the page waits for it and says so.
+  async function pollRemote() {
+    for (let i = 0; i < 48 && mode !== "live"; i++) {         // up to about 4 minutes
+      await new Promise((r) => setTimeout(r, 5000));
+      const h = await health(remote, 10000);
+      if (h && h.ready) { api = remote; setMode("live"); return; }
+    }
+  }
+
+  let remote = "";
+  async function probe() {
+    // A static host (GitHub Pages) has no /api of its own, so only probe same-origin when served locally.
+    const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+    const bases = [];
+    if (local) bases.push("");
+    const q = backendUrl();
+    if (q) bases.push(q);
+    for (const b of bases) {
+      if (await health(b)) { api = b; return "live"; }       // a local server loads the model on first use
+    }
+    remote = (window.ATTUNE_API || "").replace(/\/$/, "");
+    const haveSamples = await loadSamples();
+    if (remote) {
+      const h = await health(remote, 10000);
+      if (h && h.ready) { api = remote; return "live"; }
+      pollRemote();
+      return haveSamples ? "waking" : "none";
+    }
+    return haveSamples ? "recorded" : "none";
   }
 
   function setMode(m) {
     mode = m;
     const text = {
-      live: "Live model, running on your machine.",
+      live: api ? "Live model. It runs on a free shared server, so replies can take several seconds." : "Live model, running on your machine.",
       recorded: "Recorded replies from the model. Run the local server to type your own message.",
+      waking: "The live model is waking up (a free server that sleeps when idle). This can take a minute or two. Recorded replies meanwhile.",
       none: "No model is connected. Start the local server (see the README) to talk to it.",
     }[m];
     status.textContent = text;
     const typing = m === "live";
     msg.disabled = !typing; send.disabled = !typing;
-    if (!typing) msg.placeholder = m === "recorded" ? "Pick an example below…" : "Model offline";
+    if (!typing) msg.placeholder = m === "none" ? "Model offline" : "Pick an example below…";
+    else msg.placeholder = "I finally told my sister the truth, and I can't stop shaking…";
     chipBox.replaceChildren();
-    if (m === "recorded") {
+    if (m === "recorded" || m === "waking") {
       samples.forEach((s) => {
         const b = document.createElement("button");
         b.type = "button"; b.textContent = s.text;
@@ -120,11 +154,13 @@
     send.disabled = true; status.textContent = "Listening…";
     try {
       const r = await fetch(api + "/api/respond", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
+      if (r.status === 429) { status.textContent = "That's a lot of messages. Please wait a minute and try again."; return; }
+      if (r.status === 503) { status.textContent = "The model is busy with someone else. Please try again in a moment."; return; }
       if (!r.ok) throw new Error(String(r.status));
       show(await r.json());
-      status.textContent = "Live model, running on your machine.";
+      setMode("live");
     } catch {
-      status.textContent = "The model didn't answer. Is the local server still running?";
+      status.textContent = "The model didn't answer. If it was asleep, give it a minute and try again.";
     } finally { send.disabled = false; }
   });
   msg.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
