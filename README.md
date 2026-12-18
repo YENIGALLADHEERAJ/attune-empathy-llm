@@ -3,10 +3,15 @@
 Attune is Qwen2.5-3B-Instruct fine-tuned with QLoRA (4-bit, LoRA r=16) on an 8 GB laptop GPU. Given a message it
 outputs the emotion it hears (one of the 28 GoEmotions labels) and an empathetic reply:
 
+An actual output of the fine-tuned model (recorded in `web/samples.json`) for *"I have a big presentation tomorrow and my
+mind keeps spiralling."*:
+
 ```
 emotion: nervousness
-That sounds like a lot to carry into tomorrow. What part of the presentation worries you most?
+Oh no!  I hope you're prepared for it.  What's the topic?
 ```
+
+Its replies are short and conversational, in the style of the EmpatheticDialogues training data.
 
 It ships with a small cinematic website (`web/`) whose WebGL orb changes colour and motion with the detected emotion.
 
@@ -77,6 +82,9 @@ so there it shows replies recorded from the fine-tuned model. Run the local serv
 
 - The headline emotion metric uses the classify-only prompt on GoEmotions; a secondary joint-prompt score on
   EmpatheticDialogues is reported separately.
-- The reply comparison uses a local LLM judge from the same model family as the systems compared, with order swapped
-  to cancel position bias; treat it as indicative and read the manual-review agreement in the results.
+- The reply judge is the untuned Qwen2.5-3B-Instruct, which is also the baseline it ranks Attune against, so it can
+  favour its own style (self-preference) as well as longer replies. Order is swapped to cancel position bias, but
+  that does not remove either effect. Treat the reply comparison as indicative only until a human has rated the pairs.
+- The 50-pair blind review file and its answer key are generated locally (`python -m emo.run_judge`) and are not
+  committed, because the file contains EmpatheticDialogues text.
 - About a quarter of EmpatheticDialogues conversations have no matching GoEmotions label and are skipped.

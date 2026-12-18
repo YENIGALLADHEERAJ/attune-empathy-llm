@@ -35,8 +35,10 @@ Attune win rate among decisive pairs: 0.8% (95% CI 0.1%-4.5%).
 **Reading this honestly.** On this judge, Attune's replies lose clearly. Attune's replies are short and conversational
 (about 9 words on average, in the style of the EmpatheticDialogues data) while the untuned model writes longer
 assistant-style replies (about 27 words). Hypotheses, not tested: the judge favours longer, more elaborate replies and
-replies in its own model's style. A human rating is the check on that. The 50-pair blind file is `docs/manual_review.csv`
-(answer key kept out of the repo in `runs/manual_review_key.json`). Until it is rated, there is no evidence here that
+replies in its own model's style (the judge is the untuned model that Attune is compared against). A human rating is
+the check on that. The 50-pair blind file `docs/manual_review.csv` and its answer key `runs/manual_review_key.json` are
+generated locally by `python -m emo.run_judge` and are not committed (the file contains EmpatheticDialogues text).
+Until it is rated, there is no evidence here that
 Attune's replies are more empathetic than the untuned model's; there is evidence that it names emotions better.
 
 Attune's replies sometimes claim shared experience ("I know how you feel"). A language model has no such experience;
