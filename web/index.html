@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attune — a language model that listens before it speaks</title>
+  <meta name="description" content="Attune is a 3B-parameter language model, fine-tuned with QLoRA to name the emotion in a message and reply with empathy. Not therapy.">
+  <meta name="theme-color" content="#0b0a10">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#try">Skip to the demo</a>
+  <canvas id="orb" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="bar">
+    <a class="mark" href="#top" aria-label="Attune, back to top">Attune<span>.</span></a>
+    <nav aria-label="Sections">
+      <a href="#listen">Listening</a>
+      <a href="#try">Talk to it</a>
+      <a href="#build">How it's built</a>
+      <a href="https://github.com/YENIGALLADHEERAJ/attune-empathy-llm" rel="noopener">Code ↗</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="h1">
+      <p class="eyebrow" data-reveal>Fine-tuned Qwen2.5-3B · QLoRA · runs on a laptop GPU</p>
+      <h1 id="h1" class="display"><span class="line"><span data-split>A language model</span></span><span class="line"><span data-split>that <em>listens</em></span></span><span class="line"><span data-split>before it speaks.</span></span></h1>
+      <p class="lede" data-reveal>Attune reads a message, names the feeling underneath it, and answers like someone who noticed.</p>
+      <a class="cta" href="#try" data-reveal>Talk to it <span aria-hidden="true">→</span></a>
+      <p class="scroll" aria-hidden="true">Scroll</p>
+    </section>
+
+    <section id="listen" class="listen" aria-labelledby="h2">
+      <div class="listen-inner">
+        <p class="eyebrow">01 — Listening</p>
+        <h2 id="h2" class="display small">Twenty-seven feelings,<br>and the quiet one.</h2>
+        <p class="body">Every message is first read for its emotion, using the 28 labels of GoEmotions. The label comes before the reply, so the answer is shaped by what was heard.</p>
+        <ul class="emotions" id="emotions" aria-label="Emotion labels"></ul>
+      </div>
+    </section>
+
+    <section id="try" class="try" aria-labelledby="h3">
+      <p class="eyebrow">02 — Talk to it</p>
+      <h2 id="h3" class="display small">Say something true.</h2>
+      <div class="stage">
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <form id="form" class="composer" autocomplete="off">
+          <label for="msg" class="sr">Your message</label>
+          <textarea id="msg" rows="2" maxlength="1000" placeholder="I finally told my sister the truth, and I can't stop shaking…"></textarea>
+          <button type="submit" id="send">Listen</button>
+        </form>
+        <div class="chips" id="chips" aria-label="Example messages"></div>
+        <article class="answer" id="answer" aria-live="polite" hidden>
+          <p class="felt">Heard: <strong id="felt">—</strong></p>
+          <p class="reply" id="reply"></p>
+        </article>
+        <p class="fine">Attune is an AI model, not a therapist. If you are in crisis, contact local emergency services or a crisis line (findahelpline.com).</p>
+      </div>
+    </section>
+
+    <section id="build" class="build" aria-labelledby="h4">
+      <p class="eyebrow">03 — How it's built</p>
+      <h2 id="h4" class="display small">Small model. Honest numbers.</h2>
+      <div class="grid">
+        <article><span class="k">Base model</span><p>Qwen2.5-3B-Instruct in 4-bit, tuned with LoRA on an 8&nbsp;GB laptop GPU.</p></article>
+        <article><span class="k">Data</span><p>GoEmotions for naming feelings, EmpatheticDialogues for replying to them.</p></article>
+        <article><span class="k">Baselines</span><p>A fine-tuned DistilBERT classifier and the untuned model, both on the same split.</p></article>
+        <article><span class="k">Measured</span><p id="metrics" class="metrics">Results appear here once the evaluation has been run.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Attune — a portfolio project. Research use only; datasets keep their own licences.</p>
+    <a href="https://github.com/YENIGALLADHEERAJ/attune-empathy-llm" rel="noopener">github.com/YENIGALLADHEERAJ/attune-empathy-llm ↗</a>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="orb.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

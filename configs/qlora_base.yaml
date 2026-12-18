@@ -1,0 +1,14 @@
+# QLoRA fine-tune of Qwen2.5-3B-Instruct. Tune on validation only.
+run_name: qlora_r16
+output_root: runs
+train_file: data/processed/train.jsonl
+val_file: data/processed/val.jsonl
+epochs: 1
+lr: 0.0002
+lora_r: 16
+lora_alpha: 32
+batch_size: 2
+grad_accum: 8
+max_length: 512
+eval_steps: 250
+save_steps: 500
