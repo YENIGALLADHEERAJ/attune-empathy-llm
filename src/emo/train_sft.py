@@ -66,7 +66,7 @@ def main(config_path: str, seed: int) -> str:
         max_steps=cfg.get("max_steps", -1),
         learning_rate=cfg["lr"],
         lr_scheduler_type="cosine",
-        warmup_ratio=0.03,
+        warmup_steps=0.03,  # transformers 5: a float below 1 is a fraction of total steps
         per_device_train_batch_size=cfg["batch_size"],
         per_device_eval_batch_size=cfg["batch_size"],
         gradient_accumulation_steps=cfg["grad_accum"],

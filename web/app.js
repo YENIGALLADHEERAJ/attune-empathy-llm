@@ -21,6 +21,8 @@
     gsap.registerPlugin(ScrollTrigger);
     gsap.from("[data-split]", { yPercent: 115, duration: 1.4, ease: "expo.out", stagger: 0.12, delay: 0.15 });
     gsap.from("[data-reveal]", { y: 24, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.1, delay: 0.7 });
+    // Failsafe: on a slow device never leave the hero hidden; snap to the final state after 4 s.
+    setTimeout(() => gsap.set("[data-split], [data-reveal]", { clearProps: "transform,opacity" }), 4000);
     let lastIdx = -1;
     ScrollTrigger.create({
       trigger: ".listen", start: "top 60%", end: "bottom bottom",
@@ -30,6 +32,8 @@
       },
       onLeaveBack: () => { lastIdx = -1; chips.forEach((c) => c.setAttribute("aria-current", "false")); window.Orb && window.Orb.setEmotion("joy"); },
     });
+    // once past the listening scene the orb settles, so it never competes with the text you're reading
+    ScrollTrigger.create({ trigger: ".try", start: "top 70%", onEnter: () => window.Orb && window.Orb.setEmotion("neutral") });
     gsap.from(".grid article", { y: 40, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.1, scrollTrigger: { trigger: ".grid", start: "top 85%" } });
     addEventListener("pointermove", (e) => {
       if (!window.Orb || e.pointerType === "touch") return;

@@ -55,8 +55,9 @@
     float ang = atan(p.y, p.x);
     float wob = fbm(vec2(cos(ang), sin(ang)) * (1.2 + 1.6*uE) + t) - .5;
     float r = length(p) + wob * (.10 + .22*uE);
-    float body = smoothstep(.46, .22, r);
-    float halo = smoothstep(1.1, .1, length(p)) * .35;
+    // smoothstep needs edge0 < edge1 (reversed edges are undefined in GLSL and render nothing on ANGLE)
+    float body = 1. - smoothstep(.22, .46, r);
+    float halo = (1. - smoothstep(.1, 1.1, length(p))) * .35;
     float g = fbm(p*2.2 + vec2(t, -t*.7));
     vec3 col = mix(uA, uB, clamp(g*1.3 + p.y*.6 + .1, 0., 1.));
     col += .25 * pow(max(0., 1. - length(p - vec2(-.12, .14)) * 2.4), 2.);
@@ -81,9 +82,10 @@
   const U = Object.fromEntries(["uRes", "uTime", "uA", "uB", "uE", "uPos", "uS"].map((k) => [k, gl.getUniformLocation(prog, k)]));
 
   function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 1.5); // cap pixel ratio: the shader is the only heavy thing on the page
-    canvas.width = Math.floor(innerWidth * dpr);
-    canvas.height = Math.floor(innerHeight * dpr);
+    // The orb is a soft blur, so render at half resolution and let CSS stretch it: 4x fewer pixels to shade.
+    const scale = 0.5;
+    canvas.width = Math.max(2, Math.floor(innerWidth * scale));
+    canvas.height = Math.max(2, Math.floor(innerHeight * scale));
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
   addEventListener("resize", () => { resize(); draw(0); });
@@ -100,6 +102,7 @@
     const wide = canvas.width / canvas.height > 1;
     gl.uniform2f(U.uPos, cur.x + (wide ? 0.28 : 0), cur.y + (wide ? 0.04 : 0.22));
     gl.uniform1f(U.uS, cur.s * (wide ? 1 : 0.8));
+    gl.drawArrays(gl.TRIANGLES, 0, 3); // one oversized triangle covers the viewport
   }
 
   let last = 0;
