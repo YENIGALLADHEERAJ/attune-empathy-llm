@@ -1,0 +1,22 @@
+from emo.report import build_rows
+
+
+def test_missing_results_produce_no_rows():
+    assert build_rows(None, None, None, None) == []
+
+
+def test_rows_format_mean_std_and_zeroshot():
+    rows = build_rows([0.4, 0.5], 0.22, [0.6, 0.6, 0.6], None)
+    labels = [r[0] for r in rows]
+    assert labels[0].startswith("Attune") and "0.600 ± 0.000 (3 seeds)" == rows[0][1]
+    assert "0.450 ± 0.071 (2 seeds)" == rows[1][1]
+    assert rows[2][1] == "0.220"
+
+
+def test_nan_win_rate_is_skipped():
+    assert build_rows(None, None, None, (float("nan"), float("nan"), float("nan"))) == []
+
+
+def test_win_rate_row_reports_ci_and_ties():
+    rows = build_rows(None, None, None, (0.6, 0.5, 0.7), ties=12)
+    assert rows == [["Reply win rate vs untuned (LLM judge)", "60% (95% CI 50%-70%, 12 ties)"]]

@@ -38,7 +38,7 @@ a { color: inherit; }
 .bar nav a { text-decoration: none; opacity: 0.75; transition: opacity 0.3s; }
 .bar nav a:hover { opacity: 1; }
 
-.eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin: 0 0 1.5rem; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: color-mix(in srgb, var(--paper) 72%, transparent); margin: 0 0 1.5rem; text-shadow: 0 1px 14px var(--ink); }
 .display { font: 400 clamp(3rem, 10.5vw, 9.5rem)/0.95 var(--serif); letter-spacing: -0.02em; margin: 0; }
 .display.small { font-size: clamp(2.2rem, 6vw, 5rem); line-height: 1; }
 .display em { font-style: italic; color: var(--a); transition: color 1.2s var(--ease); }

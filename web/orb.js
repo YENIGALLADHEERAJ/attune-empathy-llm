@@ -100,8 +100,8 @@
     gl.uniform3fv(U.uA, cur.a); gl.uniform3fv(U.uB, cur.b);
     gl.uniform1f(U.uE, cur.e);
     const wide = canvas.width / canvas.height > 1;
-    gl.uniform2f(U.uPos, cur.x + (wide ? 0.28 : 0), cur.y + (wide ? 0.04 : 0.22));
-    gl.uniform1f(U.uS, cur.s * (wide ? 1 : 0.8));
+    gl.uniform2f(U.uPos, cur.x + (wide ? 0.28 : 0), cur.y + (wide ? 0.04 : 0.32)); // portrait: park it above the copy
+    gl.uniform1f(U.uS, cur.s * (wide ? 1 : 0.7));
     gl.drawArrays(gl.TRIANGLES, 0, 3); // one oversized triangle covers the viewport
   }
 

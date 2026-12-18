@@ -4,6 +4,7 @@ import math
 import pytest
 
 torch = pytest.importorskip("torch")
+pytestmark = pytest.mark.gpu
 
 MODEL = "Qwen/Qwen2.5-3B-Instruct"
 VRAM_LIMIT_BYTES = 7.5e9
