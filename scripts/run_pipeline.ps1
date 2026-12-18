@@ -18,8 +18,12 @@ function Step([string]$name, [string]$doneFile, [string[]]$pyArgs) {
     if ($doneFile -and (Test-Path $doneFile)) { "[skip] $name" | Tee-Object -FilePath $log -Append; return }
     "[run ] $name" | Tee-Object -FilePath $log -Append
     if ($DryRun) { return }
+    # Windows PowerShell 5.1 turns native stderr lines into terminating errors under "Stop"; judge success by exit code.
+    $ErrorActionPreference = "Continue"
     & $py @pyArgs *>> $log
-    if ($LASTEXITCODE -ne 0) { throw "step failed: $name (see $log)" }
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = "Stop"
+    if ($code -ne 0) { throw "step failed: $name (exit $code, see $log)" }
 }
 
 if ($WaitForPid -gt 0 -and -not $DryRun) { Wait-Process -Id $WaitForPid -ErrorAction SilentlyContinue }

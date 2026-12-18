@@ -34,6 +34,14 @@ def format_example(user: str, emotion: str, reply: str | None) -> dict[str, list
     return {"messages": messages}
 
 
+_ANY_LABEL_LINE = re.compile(r"^\s*emotion:[^\n]*(?:\n|$)", re.IGNORECASE)
+
+
+def strip_label_line(text: str) -> str:
+    """Drop a leading `emotion: ...` line whatever its value, so format leakage never counts as reply text."""
+    return _ANY_LABEL_LINE.sub("", text, count=1).strip()
+
+
 def parse_output(text: str) -> tuple[str | None, str]:
     """Split model output into (emotion, reply). Unknown or missing label -> (None, full text)."""
     match = _LABEL_RE.match(text)

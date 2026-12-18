@@ -8,7 +8,7 @@ from pathlib import Path
 from emo import runlog
 from emo.data import SEED, subsample
 from emo.modeling import generate_batch, load_model
-from emo.prompts import build_messages, parse_output
+from emo.prompts import build_messages, parse_output, strip_label_line
 
 TEST = runlog.ROOT / "data" / "processed" / "test.jsonl"
 
@@ -33,7 +33,8 @@ def run(model_name: str, run_dir: str | None, n: int = 200) -> str:
     with path.open("w", encoding="utf-8") as f:
         for item, raw in zip(items, outs):
             # the base model may not follow the emotion-line format; keep its text as the reply either way
-            f.write(json.dumps({**item, "reply": parse_output(raw)[1] or raw.strip()}, ensure_ascii=False) + "\n")
+            reply = strip_label_line(parse_output(raw)[1]) or raw.strip()
+            f.write(json.dumps({**item, "reply": reply}, ensure_ascii=False) + "\n")
     return str(path)
 
 

@@ -1,0 +1,32 @@
+[
+  {
+    "text": "I finally told my sister the truth, and I can't stop shaking.",
+    "emotion": "nervousness",
+    "reply": "What did you tell her?"
+  },
+  {
+    "text": "I got the job. I keep rereading the email because I can't believe it.",
+    "emotion": "surprise",
+    "reply": "That's awesome! What kind of job did you get?"
+  },
+  {
+    "text": "My dog of 14 years passed away this morning and the house is so quiet.",
+    "emotion": "sadness",
+    "reply": "I'm sorry to hear that. I know how you feel."
+  },
+  {
+    "text": "My manager took credit for my work again, in front of everyone.",
+    "emotion": "anger",
+    "reply": "That's not good.  Did you confront him about it?"
+  },
+  {
+    "text": "I have a big presentation tomorrow and my mind keeps spiralling.",
+    "emotion": "nervousness",
+    "reply": "Oh no!  I hope you're prepared for it.  What's the topic?"
+  },
+  {
+    "text": "Today was just an ordinary day.",
+    "emotion": "sadness",
+    "reply": "What happened today?"
+  }
+]

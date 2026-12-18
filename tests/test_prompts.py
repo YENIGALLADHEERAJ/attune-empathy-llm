@@ -1,4 +1,4 @@
-from emo.prompts import format_example, parse_output
+from emo.prompts import format_example, parse_output, strip_label_line
 
 
 def test_parse_output_with_label():
@@ -21,6 +21,16 @@ def test_parse_output_label_only():
 
 def test_parse_output_empty_string():
     assert parse_output("") == (None, "")
+
+
+def test_strip_label_line_removes_any_leading_emotion_line():
+    assert strip_label_line("emotion: anxiety\nI can imagine how you feel.") == "I can imagine how you feel."
+    assert strip_label_line("emotion: sadness\nSorry.") == "Sorry."
+
+
+def test_strip_label_line_leaves_normal_text_alone():
+    assert strip_label_line("I feel an emotion: joy.") == "I feel an emotion: joy."
+    assert strip_label_line("  Just a reply. ") == "Just a reply."
 
 
 def test_format_example_joint_has_reply_and_joint_system():

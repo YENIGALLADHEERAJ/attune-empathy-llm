@@ -9,3 +9,4 @@ runs/
 *.bin
 *.gguf
 .env
+docs/manual_review.csv
