@@ -2,11 +2,15 @@
   "rows": [
     [
       "Attune emotion macro-F1 (GoEmotions test)",
-      "0.453 (95% CI 0.418-0.497, 1 run, test-set bootstrap)"
+      "0.456 ± 0.008 (3 seeds)"
     ],
     [
       "DistilBERT baseline",
       "0.417 ± 0.011 (3 seeds)"
+    ],
+    [
+      "RoBERTa-base baseline",
+      "0.438 ± 0.016 (3 seeds)"
     ],
     [
       "Untuned Qwen, zero-shot",

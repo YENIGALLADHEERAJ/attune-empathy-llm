@@ -71,7 +71,10 @@ def run(seed: int, checkpoint: str = CHECKPOINT) -> dict:
     va_x, va_y = load_split("val.jsonl")
     te_x, te_y = load_split("test.jsonl")
     tok = AutoTokenizer.from_pretrained(checkpoint)
-    model = AutoModelForSequenceClassification.from_pretrained(checkpoint, num_labels=len(EMOTIONS)).to("cuda")
+    # use_kernels=False: transformers 5 would fetch and run Hub kernel code (needs trust_remote_code); never do that.
+    model = AutoModelForSequenceClassification.from_pretrained(
+        checkpoint, num_labels=len(EMOTIONS), use_kernels=False
+    ).to("cuda")
     opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"])
     best_f1, best_state = -1.0, None
     for _ in range(cfg["epochs"]):

@@ -78,8 +78,11 @@ so there it shows replies recorded from the fine-tuned model. Run the local serv
 
 ## What the numbers say
 
-- **Naming emotions:** macro-F1 0.453 (95% CI 0.418-0.497) on 2,000 GoEmotions test messages, against 0.220 for the
-  untuned model and 0.417 ± 0.011 for a DistilBERT classifier. Clearly better than untuned; not clearly better than DistilBERT.
+- **Naming emotions:** macro-F1 0.456 ± 0.008 (3 training seeds) on 2,000 GoEmotions test messages, against 0.220 for the
+  untuned model, 0.438 ± 0.016 for a fine-tuned RoBERTa-base classifier and 0.417 ± 0.011 for DistilBERT. Clearly better
+  than untuned; comparable to or slightly ahead of the classifiers (each seed's test-set interval is about ±0.04, so the
+  gaps are within noise). The classifiers saw only the 8,000-message subset and were not tuned, so this is not a
+  like-for-like contest; see [docs/results.md](docs/results.md).
 - **Reply quality:** on an LLM judge Attune **loses** to the untuned model (1 win, 120 losses, 79 ties out of 200).
   Its replies are short and peer-like, and the judge may favour longer replies. No human rating yet. Read
   [docs/results.md](docs/results.md) before drawing any conclusion about reply quality.
@@ -107,7 +110,7 @@ A second training run with filtered replies and noisier inputs was considered an
 - Attune's replies sometimes claim shared experience ("I know how you feel"); a language model has none.
 - The crisis check is English-only keyword matching. It misses paraphrases and other languages, so it is a safety net,
   not a guarantee. Do not deploy this as a mental-health tool.
-- Only one training seed was run for the fine-tune; its interval comes from bootstrapping the test set.
+- The reply comparison and the website samples come from seed 0 only; the emotion score is averaged over 3 seeds.
 
 - The headline emotion metric uses the classify-only prompt on GoEmotions; a secondary joint-prompt score on
   EmpatheticDialogues is reported separately.

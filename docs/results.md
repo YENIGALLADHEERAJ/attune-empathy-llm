@@ -9,12 +9,24 @@ after running `scripts/build_data.py`).
 | System | Macro-F1 | Notes |
 |---|---|---|
 | DistilBERT fine-tuned on the same 8,000-message subset | 0.417 ± 0.011 (3 seeds) | best epoch chosen on validation |
+| RoBERTa-base fine-tuned on the same subset | 0.438 ± 0.016 (3 seeds: 0.4518, 0.4202, 0.4433) | accuracy 0.6105, 0.6135, 0.6025; lr 2e-5, otherwise the same recipe as DistilBERT; best epoch chosen on validation |
 | Untuned Qwen2.5-3B-Instruct, zero-shot | 0.220 (1 run) | accuracy 0.206; 511 of 2,000 outputs had no parseable label (counted wrong) |
-| Attune (QLoRA fine-tune, seed 0) | 0.453 (95% CI 0.418-0.497, 1 run) | accuracy 0.627; 1 of 2,000 outputs unparseable. The interval is a bootstrap over test messages, not over training seeds. |
+| Attune (QLoRA fine-tune) | 0.456 ± 0.008 (3 seeds: 0.4535, 0.4487, 0.4643) | accuracy 0.626 (0.6265, 0.6260, 0.6255 per seed). Each seed's own 95% test-set bootstrap interval is about ±0.04 wide (seed 0: 0.418-0.497). |
 
-DistilBERT accuracy over its 3 seeds: 0.568, 0.581, 0.612. Attune's macro-F1 is higher than DistilBERT's mean, but its
-interval reaches down to 0.418, so this run does not show that Attune is clearly better than DistilBERT. It is clearly
-better than the untuned model. Training seeds 1 and 2 for Attune have not been run.
+Ranking by mean macro-F1: Attune 0.456, RoBERTa-base 0.438, DistilBERT 0.417, untuned Qwen 0.220. Accuracy follows the
+same order (Attune 0.626, RoBERTa about 0.609, DistilBERT 0.568-0.612).
+
+How much weight to put on that ranking:
+- Attune's three seeds agree closely (spread about 0.008), so its result is stable across training runs.
+- Attune is clearly better than the untuned model (0.456 against 0.220).
+- Against the two classifiers the gaps are small: 0.018 over RoBERTa, 0.039 over DistilBERT. Each seed's test-set
+  interval is about ±0.04 wide and RoBERTa's seeds vary by ±0.016, so the data cannot separate Attune from RoBERTa with
+  confidence. "Attune is comparable to or slightly ahead of a RoBERTa-base classifier" is the claim the numbers support.
+- This is not a like-for-like contest. The two classifiers were trained only on the 8,000-message subset and not tuned
+  (one learning rate each); Attune starts from a much larger pretrained model and also saw 12,000 dialogue examples.
+  Training the classifiers on all 36,000 single-label training messages was not tried and would likely narrow the gap.
+
+The reply comparison below uses seed 0 only.
 
 Secondary check, joint prompt (emotion plus reply) on 500 EmpatheticDialogues test conversations with a mapped label:
 macro-F1 0.611 (95% CI 0.564-0.650), accuracy 0.620.
