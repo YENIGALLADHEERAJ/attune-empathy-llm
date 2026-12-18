@@ -15,11 +15,19 @@ def build_rows(
     tuned_f1: list[float] | None,
     win: tuple[float, float, float] | None,
     ties: int | None = None,
+    tuned_ci: tuple[float, float] | None = None,
 ) -> list[list[str]]:
-    """Each argument is optional: a missing result simply has no row (nothing is invented)."""
+    """Each argument is optional: a missing result simply has no row (nothing is invented).
+
+    A single tuned run has no seed variance; when `tuned_ci` is given it is shown as a test-set bootstrap interval.
+    """
     rows: list[list[str]] = []
     if tuned_f1:
-        rows.append(["Attune emotion macro-F1 (GoEmotions test)", _fmt(tuned_f1)])
+        label = "Attune emotion macro-F1 (GoEmotions test)"
+        if len(tuned_f1) == 1 and tuned_ci is not None:
+            rows.append([label, f"{tuned_f1[0]:.3f} (95% CI {tuned_ci[0]:.3f}-{tuned_ci[1]:.3f}, 1 run, test-set bootstrap)"])
+        else:
+            rows.append([label, _fmt(tuned_f1)])
     if clf_f1:
         rows.append(["DistilBERT baseline", _fmt(clf_f1)])
     if zeroshot_f1 is not None:

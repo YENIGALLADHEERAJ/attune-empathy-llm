@@ -3,8 +3,10 @@
 param(
     [int]$WaitForPid = 0,
     [int[]]$ExtraSeeds = @(1, 2),
+    [switch]$SkipExtraSeeds,
     [switch]$DryRun
 )
+if ($SkipExtraSeeds) { $ExtraSeeds = @() }
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root

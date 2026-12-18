@@ -13,6 +13,11 @@ def test_rows_format_mean_std_and_zeroshot():
     assert rows[2][1] == "0.220"
 
 
+def test_single_run_shows_bootstrap_ci_and_says_so():
+    rows = build_rows(None, None, [0.5], None, tuned_ci=(0.47, 0.53))
+    assert rows == [["Attune emotion macro-F1 (GoEmotions test)", "0.500 (95% CI 0.470-0.530, 1 run, test-set bootstrap)"]]
+
+
 def test_nan_win_rate_is_skipped():
     assert build_rows(None, None, None, (float("nan"), float("nan"), float("nan"))) == []
 

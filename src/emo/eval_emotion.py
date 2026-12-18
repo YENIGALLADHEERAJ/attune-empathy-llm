@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from emo import runlog
-from emo.metrics import emotion_scores
+from emo.metrics import bootstrap_macro_f1_ci, emotion_scores
 from emo.modeling import generate_batch, load_model
 from emo.prompts import build_messages, parse_output
 
@@ -23,7 +23,9 @@ def run(run_dir: str) -> dict:
     for name, subset, joint, tokens in (("goemotions_classify", go, False, 12), ("empathetic_joint", ed, True, 12)):
         prompts = [build_messages(r["messages"][1]["content"], joint=joint) for r in subset]
         preds = [parse_output(o)[0] for o in generate_batch(model, tok, prompts, max_new_tokens=tokens, batch_size=16)]
-        out[name] = emotion_scores([r["label"] for r in subset], preds)
+        truth = [r["label"] for r in subset]
+        low, high = bootstrap_macro_f1_ci(truth, preds)
+        out[name] = {**emotion_scores(truth, preds), "macro_f1_ci95": [low, high]}
     (Path(run_dir) / "eval_emotion.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
     return out
 

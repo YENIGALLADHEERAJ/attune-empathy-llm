@@ -1,0 +1,12 @@
+{
+  "rows": [
+    [
+      "DistilBERT baseline",
+      "0.417 ± 0.011 (3 seeds)"
+    ],
+    [
+      "Untuned Qwen, zero-shot",
+      "0.220"
+    ]
+  ]
+}
