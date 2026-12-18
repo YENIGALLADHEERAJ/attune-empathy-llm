@@ -78,6 +78,8 @@ so there it shows replies recorded from the fine-tuned model. Run the local serv
 ## Known limits
 
 - Attune's replies sometimes claim shared experience ("I know how you feel"); a language model has none.
+- The crisis check is English-only keyword matching. It misses paraphrases and other languages, so it is a safety net,
+  not a guarantee. Do not deploy this as a mental-health tool.
 - Only one training seed was run for the fine-tune; its interval comes from bootstrapping the test set.
 
 - The headline emotion metric uses the classify-only prompt on GoEmotions; a secondary joint-prompt score on
