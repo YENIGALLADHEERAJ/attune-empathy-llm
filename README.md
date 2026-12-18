@@ -22,6 +22,11 @@ PRO plan; set `web/config.js` to the Space address once one exists.
 > **Not a therapist.** This is a portfolio/research project. It is not a mental-health tool. Messages with crisis
 > wording are never sent to the model; they get a fixed message pointing to professional help.
 
+![Hero of the Attune site: the orb and headline](docs/img/hero.jpg)
+![The demo: a recorded reply with the detected emotion](docs/img/demo.jpg)
+
+*Screenshots of the deployed site. The public page replays real model replies; typing runs through the local server.*
+
 ## Results
 
 Measured numbers live in [docs/results.md](docs/results.md), with the seeds, data version and code version of
