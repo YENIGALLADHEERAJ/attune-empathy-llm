@@ -84,6 +84,24 @@ so there it shows replies recorded from the fine-tuned model. Run the local serv
   Its replies are short and peer-like, and the judge may favour longer replies. No human rating yet. Read
   [docs/results.md](docs/results.md) before drawing any conclusion about reply quality.
 
+## Failure cases (checked by hand)
+
+Eight hand-written messages were run through the live model. This is a spot check, not a benchmark, and I judged
+the replies myself. Messy or ambiguous input is the weak spot, and replies are often generic.
+
+| Message | Reply | Verdict |
+|---|---|---|
+| "today my friend got a internship,but he is not giving the party" | "I hope it's not too late to invite him to your party." | Wrong: reverses who hosts |
+| "My friend got an internship but he isn't throwing a party to celebrate." | "Why not?" | Fine |
+| "My sister got promoted but she didn't invite me to her celebration dinner." | "That's not very nice of her. Did you ask her why?" | Fine |
+| "My best friend is having a party and I wasn't invited." | "That's not very nice of them. Did you ask them why?" | Fine |
+| "My friend won an award and I'm happy for him, but he forgot to thank me." | "That's not very nice of him. Did you say anything?" | Fine |
+| "I got an internship and nobody I know even congratulated me." | "That's unfortunate. Did you get it through your school?" | Off-topic question |
+| "My friend got into a great college and he never even told me." | "That's awesome! What school did he get into?" | Misses the hurt |
+| "Everyone is celebrating my coworker's promotion except her boss, who ignored it." | "That sucks. I hope she gets over it." | Shallow |
+
+A second training run with filtered replies and noisier inputs was considered and not done.
+
 ## Known limits
 
 - Attune's replies sometimes claim shared experience ("I know how you feel"); a language model has none.
