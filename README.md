@@ -25,7 +25,10 @@ PRO plan; set `web/config.js` to the Space address once one exists.
 ![Hero of the Attune site: the orb and headline](docs/img/hero.jpg)
 ![The demo: a recorded reply with the detected emotion](docs/img/demo.jpg)
 
-*Screenshots of the deployed site. The public page replays real model replies; typing runs through the local server.*
+![Typing a message into the local server and getting a live reply](docs/img/live-typing.jpg)
+
+*Screenshots of the site. The first two are the deployed page, which replays real model replies. The third is the
+local server with the fine-tuned model: a message typed into the box, answered live.*
 
 ## Results
 
